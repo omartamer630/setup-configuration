@@ -1,0 +1,16 @@
+[SddmGreeterTheme]
+Name=Hyprland macOS
+Description=Premium dark glassmorphic SDDM theme for Hyprland with macOS-inspired smooth motion design
+Author=Omar Tamer
+Copyright=(c) 2026 Omar Tamer
+License=MIT
+Type=sddm-theme
+Version=1.0.0
+Website=https://hyprland.org
+Screenshot=assets/wallpaper.jpg
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=hyprland-macos
+Theme-API=2.0
+QtVersion=6
