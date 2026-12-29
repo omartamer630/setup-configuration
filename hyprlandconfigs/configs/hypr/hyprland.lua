@@ -87,6 +87,7 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 
 -----------------------
@@ -258,7 +259,8 @@ hl.config({
  
 hl.config({
     input = {
-        -- English + Arabic, switch with Win+Space
+        -- English + Arabic (switch with Win+Space), with Ctrl/Ctrl+Shift Latin shortcuts in Arabic
+        kb_file    = (os.getenv("HOME") or "") .. "/.config/hypr/us_ara_ctrl.xkb",
         kb_layout  = "us,ara",
         kb_variant = "",
         kb_model   = "",
@@ -306,7 +308,8 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(ipc .. "panel-toggle clipboard"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -361,7 +364,7 @@ for tens = 0, 9 do
 end
 
 -- Fullscreen - Window takes up the entire working space, keeping the margins.
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }))
 -- Fullscreen - Window takes up the entire screen.
 -- hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 
@@ -373,6 +376,53 @@ hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd(ipc .. "screenshot-fullscreen pic
 -- Example special workspace (scratchpad)
 -- hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
 -- hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+
+-- Karere scratchpad: Super + K shows/hides Karere in front of the current workspace
+hl.bind(mainMod .. " + K", function()
+    local wins = hl.get_windows({ class = "io.github.tobagin.karere" })
+    for _, win in ipairs(wins) do
+        if not win.workspace or win.workspace.name ~= "special:karere" then
+            hl.dispatch(hl.dsp.window.move({
+                window    = "address:" .. win.address,
+                workspace = "special:karere",
+                follow    = false,
+            }))
+        end
+    end
+    hl.dispatch(hl.dsp.workspace.toggle_special("karere"))
+end)
+
+-- Files (Dolphin) scratchpad: Super + H shows/hides Dolphin in front of the current workspace
+hl.bind(mainMod .. " + H", function()
+    for _, win in ipairs(hl.get_windows()) do
+        if win.class == "org.kde.dolphin" or win.class == "dolphin" then
+            if not win.workspace or win.workspace.name ~= "special:files" then
+                hl.dispatch(hl.dsp.window.move({
+                    window    = "address:" .. win.address,
+                    workspace = "special:files",
+                    follow    = false,
+                }))
+            end
+        end
+    end
+    hl.dispatch(hl.dsp.workspace.toggle_special("files"))
+end)
+
+-- Noctalia Settings scratchpad: Super + I shows/hides Noctalia Settings in front of the current workspace
+hl.bind(mainMod .. " + I", function()
+    for _, win in ipairs(hl.get_windows()) do
+        if win.class == "dev.noctalia.Noctalia" and win.title == "Noctalia Settings" then
+            if not win.workspace or win.workspace.name ~= "special:settings" then
+                hl.dispatch(hl.dsp.window.move({
+                    window    = "address:" .. win.address,
+                    workspace = "special:settings",
+                    follow    = false,
+                }))
+            end
+        end
+    end
+    hl.dispatch(hl.dsp.workspace.toggle_special("settings"))
+end)
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -442,6 +492,14 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
+-- Frosted glass blur for Noctalia bar
+hl.layer_rule({
+    name         = "noctalia-bar-blur",
+    match        = { namespace = "^noctalia-bar-.*$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
@@ -450,6 +508,65 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- Karere scratchpad workspace & floating overlay rules
+hl.workspace_rule({
+    workspace        = "special:karere",
+    on_created_empty = "flatpak run io.github.tobagin.karere",
+})
+
+hl.window_rule({
+    name      = "karere-scratchpad",
+    match     = { class = "^io\\.github\\.tobagin\\.karere$" },
+    workspace = "special:karere",
+    float     = true,
+    size      = "(monitor_w*0.8) (monitor_h*0.8)",
+    center    = true,
+})
+
+-- Files (Dolphin) scratchpad workspace & floating overlay rules
+hl.workspace_rule({
+    workspace        = "special:files",
+    on_created_empty = "dolphin",
+})
+
+hl.window_rule({
+    name      = "files-scratchpad",
+    match     = { class = "^(org\\.kde\\.)?dolphin$" },
+    workspace = "special:files",
+    float     = true,
+    size      = "(monitor_w*0.8) (monitor_h*0.8)",
+    center    = true,
+})
+
+-- Noctalia Settings scratchpad workspace & floating overlay rules
+hl.workspace_rule({
+    workspace        = "special:settings",
+    on_created_empty = ipc .. "settings-open",
+})
+
+hl.window_rule({
+    name      = "noctalia-settings-scratchpad",
+    match     = { class = "^dev\\.noctalia\\.Noctalia$", title = "^Noctalia Settings$" },
+    workspace = "special:settings",
+    float     = true,
+    size      = "(monitor_w*0.8) (monitor_h*0.8)",
+    center    = true,
+})
+
+-- Workaround for Hyprland 0.57 stale cursor/pointer focus after window or workspace changes
+local function refreshCursorFocus()
+    hl.timer(function()
+        local cp = hl.get_cursor_pos()
+        if not cp then return end
+        hl.dispatch(hl.dsp.cursor.move({ x = cp.x, y = cp.y }))
+    end, { timeout = 1, type = "oneshot" })
+end
+hl.on("window.active", refreshCursorFocus)
+hl.on("workspace.active", refreshCursorFocus)
+
+-- Quick Hyprland config reload (resets pointer/input focus if it ever desyncs)
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.reload_config())
 
 -- For Noctalia Color templates
 require("noctalia").apply_theme()

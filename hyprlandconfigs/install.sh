@@ -2,7 +2,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_DIR="${HOME}/.config/hypr-backup-$(date +%Y%m%d-%H%M%S)"
 TARGET_USER="${SUDO_USER:-$USER}"
 
 echo "==> [1/6] Enabling required Fedora COPR repositories"
@@ -10,7 +9,7 @@ sudo dnf install -y dnf-plugins-core
 sudo dnf copr enable -y lionheartp/Hyprland
 sudo dnf copr enable -y leloubil/wl-clip-persist
 
-echo "==> [2/6] Installing Hyprland, Noctalia, Kitty, fonts, and SDDM packages"
+echo "==> [2/6] Installing Hyprland, Noctalia, Kitty, Dolphin, Qt theming, fonts, and SDDM packages"
 sudo dnf install -y \
     hyprland \
     hyprpolkitagent \
@@ -21,25 +20,22 @@ sudo dnf install -y \
     noctalia \
     noctalia-hyprland-meta \
     kitty \
+    dolphin \
+    qt6ct \
+    qt5ct \
+    breeze-icon-theme \
+    kf6-breeze-icons \
     wl-clip-persist \
     adwaita-sans-fonts \
     jetbrains-mono-fonts \
+    google-noto-sans-fonts \
     sddm \
     sddm-wayland-generic \
     qt6-qt5compat \
     qt6-qtdeclarative
 
-echo "==> [3/6] Deploying user configs to ~/.config/{hypr,noctalia,kitty}"
-mkdir -p "${BACKUP_DIR}" "${HOME}/.config"
-for dir in hypr noctalia kitty; do
-    if [[ -d "${HOME}/.config/${dir}" ]]; then
-        cp -a "${HOME}/.config/${dir}" "${BACKUP_DIR}/${dir}"
-    fi
-    rm -rf "${HOME}/.config/${dir}"
-    cp -a "${SCRIPT_DIR}/configs/${dir}" "${HOME}/.config/${dir}"
-done
-chmod +x "${HOME}/.config/hypr/startup-apps.sh"
-echo "    Previous user configs backed up to ${BACKUP_DIR}"
+echo "==> [3/6] Deploying user configs (Hyprland, Noctalia, Kitty, Qt6ct/Qt5ct, environment.d)"
+"${SCRIPT_DIR}/apply-configs.sh"
 
 echo "==> [4/6] Installing SDDM hyprland-macos theme and enabling SDDM as default DM"
 sudo "${SCRIPT_DIR}/sddm/install-sddm.sh" --switch

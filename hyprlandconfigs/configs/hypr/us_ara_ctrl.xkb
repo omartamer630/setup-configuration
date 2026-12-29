@@ -1,0 +1,74 @@
+// Custom US + Arabic XKB keymap where Ctrl+<key> and Ctrl+Shift+<key>
+// always emit Latin keysyms even when Arabic layout is active.
+// Keeps all standard Arabic base, Shift, and AltGr (Level3/Level4) symbols intact.
+xkb_keymap {
+    xkb_keycodes { include "evdev+aliases(qwerty)" };
+
+    xkb_types {
+        include "complete"
+
+        type "ARA_CTRL" {
+            modifiers = Shift + Control + LevelThree;
+            map[None]             = Level1;
+            map[Shift]            = Level2;
+            map[LevelThree]       = Level3;
+            map[Shift+LevelThree] = Level4;
+            map[Control]          = Level5;
+            map[Control+Shift]    = Level6;
+            preserve[Control]       = Control;
+            preserve[Control+Shift] = Control;
+            level_name[Level1] = "Base";
+            level_name[Level2] = "Shift";
+            level_name[Level3] = "Alt Base";
+            level_name[Level4] = "Shift Alt";
+            level_name[Level5] = "Ctrl Latin";
+            level_name[Level6] = "Ctrl+Shift Latin";
+        };
+    };
+
+    xkb_compat { include "complete" };
+
+    xkb_symbols {
+        include "pc+us+ara:2+inet(evdev)+group(win_space_toggle)"
+
+        // Top letter row (Q-P + [ ])
+        key <TLDE> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_thal,        Arabic_shadda,           Arabic_percent,  U0609, grave,        asciitilde  ] };
+        key <AD01> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_dad,         Arabic_fatha,            any,             U2066, q,            Q           ] };
+        key <AD02> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_sad,         Arabic_fathatan,         any,             U2067, w,            W           ] };
+        key <AD03> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_theh,        Arabic_damma,            any,             U2068, e,            E           ] };
+        key <AD04> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_qaf,         Arabic_dammatan,         any,             U2069, r,            R           ] };
+        key <AD05> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_feh,         UFEF9,                   Arabic_veh,      any,   t,            T           ] };
+        key <AD06> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_ghain,       Arabic_hamzaunderalef,   any,             U202A, y,            Y           ] };
+        key <AD07> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_ain,         grave,                   any,             U202B, u,            U           ] };
+        key <AD08> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_ha,          division,                any,             U202C, i,            I           ] };
+        key <AD09> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_khah,        multiply,                any,             any,   o,            O           ] };
+        key <AD10> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_hah,         Arabic_semicolon,        any,             U200E, p,            P           ] };
+        key <AD11> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_jeem,        less,                    Arabic_tcheh,    U200F, bracketleft,  braceleft   ] };
+        key <AD12> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_dal,         greater,                 any,             U061C, bracketright, braceright  ] };
+
+        // Home row (A-L + ; ')
+        key <AC01> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_sheen,       Arabic_kasra,            any,             any,   a,            A           ] };
+        key <AC02> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_seen,        Arabic_kasratan,         any,             any,   s,            S           ] };
+        key <AC03> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_yeh,         bracketright,            any,             any,   d,            D           ] };
+        key <AC04> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_beh,         bracketleft,             Arabic_peh,      any,   f,            F           ] };
+        key <AC05> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_lam,         UFEF7,                   any,             any,   g,            G           ] };
+        key <AC06> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_alef,        Arabic_hamzaonalef,      U0671,           any,   h,            H           ] };
+        key <AC07> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_teh,         Arabic_tatweel,          any,             any,   j,            J           ] };
+        key <AC08> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_noon,        Arabic_comma,            U066B,           any,   k,            K           ] };
+        key <AC09> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_meem,        slash,                   any,             any,   l,            L           ] };
+        key <AC10> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_kaf,         colon,                   Arabic_gaf,      any,   semicolon,    colon       ] };
+        key <AC11> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_tah,         quotedbl,                U27E9,           U200D, apostrophe,   quotedbl    ] };
+
+        // Bottom row (Z-M + , . /)
+        key <AB01> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_hamzaonyeh,  asciitilde,              guillemotright,  U203A, z,            Z           ] };
+        key <AB02> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_hamza,       Arabic_sukun,            guillemotleft,   U2039, x,            X           ] };
+        key <AB03> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_hamzaonwaw,  braceright,              any,             any,   c,            C           ] };
+        key <AB04> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_ra,          braceleft,               any,             any,   v,            V           ] };
+        key <AB05> { type[Group2]="ARA_CTRL", symbols[Group2]=[ UFEFB,              UFEF5,                   any,             any,   b,            B           ] };
+        key <AB06> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_alefmaksura, Arabic_maddaonalef,      Arabic_superscript_alef, any, n,      N           ] };
+        key <AB07> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_tehmarbuta,  apostrophe,              any,             any,   m,            M           ] };
+        key <AB08> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_waw,         comma,                   U066C,           any,   comma,        less        ] };
+        key <AB09> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_zain,        period,                  Arabic_jeh,      any,   period,       greater     ] };
+        key <AB10> { type[Group2]="ARA_CTRL", symbols[Group2]=[ Arabic_zah,         Arabic_question_mark,    U066D,           U200C, slash,        question    ] };
+    };
+};

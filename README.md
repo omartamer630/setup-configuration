@@ -32,10 +32,11 @@ Complete Fedora Wayland desktop environment with a custom macOS-inspired dark gl
 
 ### What It Includes
 - **Compositor & Shell**: `hyprland`, `hyprpolkitagent`, `hyprshot`, `hyprland-guiutils`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk`, `noctalia`, `noctalia-hyprland-meta`
-- **Terminal & Clipboard**: `kitty` (with Noctalia theme), `wl-clip-persist`
-- **Typography**: `adwaita-sans-fonts`, `jetbrains-mono-fonts`
+- **Terminal & Clipboard**: `kitty` (JetBrains Mono, frosted transparency, slanted powerline tabs, Noctalia colors), `wl-clip-persist`
+- **File Manager & Qt Dark Mode**: `dolphin`, `qt6ct`, `qt5ct`, `breeze-icon-theme`, `kf6-breeze-icons` (synced to Noctalia's dark palette via `QT_QPA_PLATFORMTHEME=qt6ct`)
+- **Typography**: `adwaita-sans-fonts`, `jetbrains-mono-fonts`, `google-noto-sans-fonts`
 - **Display Manager & Theme**: `sddm` + `sddm-wayland-generic` + custom [`hyprland-macos`](hyprlandconfigs/sddm/hyprland-macos/) theme (`qt6-qt5compat`, `qt6-qtdeclarative`)
-- **Dotfiles**: [`configs/hypr/`](hyprlandconfigs/configs/hypr/), [`configs/noctalia/`](hyprlandconfigs/configs/noctalia/), [`configs/kitty/`](hyprlandconfigs/configs/kitty/)
+- **Dotfiles**: [`configs/hypr/`](hyprlandconfigs/configs/hypr/), [`configs/noctalia/`](hyprlandconfigs/configs/noctalia/), [`configs/kitty/`](hyprlandconfigs/configs/kitty/), [`configs/qt6ct/`](hyprlandconfigs/configs/qt6ct/), [`configs/qt5ct/`](hyprlandconfigs/configs/qt5ct/), [`configs/environment.d/`](hyprlandconfigs/configs/environment.d/)
 
 ### Full Desktop Installation (Fresh Fedora)
 
@@ -45,10 +46,20 @@ Complete Fedora Wayland desktop environment with a custom macOS-inspired dark gl
 
 This script:
 1. Enables the `lionheartp/Hyprland` and `leloubil/wl-clip-persist` COPR repositories.
-2. Installs all Hyprland, Noctalia, Kitty, font, and SDDM packages.
-3. Backs up existing `~/.config/{hypr,noctalia,kitty}` and deploys the repository configs.
+2. Installs all Hyprland, Noctalia, Kitty, Dolphin, Qt theming, icon, font, and SDDM packages.
+3. Backs up existing user configs and deploys the repository configs via [`apply-configs.sh`](hyprlandconfigs/apply-configs.sh).
 4. Installs the `hyprland-macos` theme to `/usr/share/sddm/themes/hyprland-macos/` and drop-in config to `/etc/sddm.conf.d/10-hyprland-macos.conf`.
 5. Sets `graphical.target` as default, switches `display-manager.service` to `sddm.service` (keeping `gdm` / `greetd` installed), and pre-seeds `hyprland.desktop` as the default session.
+
+### Apply User Configs Only (Existing Hyprland Setup)
+
+```bash
+# Deploy Hyprland, Noctalia, Kitty, and Qt/Dolphin dark-mode configs with backup & live reload
+./hyprlandconfigs/apply-configs.sh
+
+# Same as above, plus install Kitty/Dolphin/qt6ct/icons/fonts via dnf first
+./hyprlandconfigs/apply-configs.sh --with-packages
+```
 
 ### SDDM Theme Only (Install, Preview, Switch)
 

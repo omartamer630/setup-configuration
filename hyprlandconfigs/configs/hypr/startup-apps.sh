@@ -16,8 +16,6 @@ launch() {
 
 launch 1 kitty    kitty
 launch 2 obsidian flatpak run md.obsidian.Obsidian
-launch 3 zen      flatpak run app.zen_browser.zen
-launch 4 code     flatpak run com.visualstudio.code
-launch 5 discord  flatpak run com.discordapp.Discord
+launch 3 brave    flatpak run com.brave.Browser
 
 hyprctl dispatch "hl.dsp.focus({ workspace = 1 })"
